@@ -2,6 +2,8 @@
 [![Packagist Version](https://img.shields.io/packagist/v/da41b94c/yandex-translate-php.svg)](https://packagist.org/packages/da41b94c/yandex-translate-php)
 [![CI](https://github.com/da41b94c/yandex-translate-php/actions/workflows/ci.yml/badge.svg)](https://github.com/da41b94c/yandex-translate-php/actions/workflows/ci.yml)
 
+[English](README.en.md)
+
 PHP-клиент для **Yandex Cloud Translate API**:
 
 - Авторизация через **Api-Key** (API key сервисного аккаунта)
@@ -34,6 +36,8 @@ composer require da41b94c/yandex-translate-php
 export YANDEX_API_KEY="YOUR_API_KEY"
 export YANDEX_FOLDER_ID="YOUR_FOLDER_ID"
 ```
+
+Примеры в `examples/` читают эти переменные из окружения процесса. Если вы используете файл `.env`, загрузите его в окружение до создания клиента.
 
 ## Использование (одна строка)
 
@@ -96,6 +100,12 @@ if (!empty($Res->ok)) {
 - `CaBundlePath` (string) — путь к CA bundle (опционально)
 - `Debug` (bool) — добавлять сырой ответ в `extra` при ошибках (по умолчанию false)
 
+## Сколько запросов отправляет клиент
+
+`MaxRetries` задаёт число дополнительных попыток после первого запроса. При `0` клиент делает максимум один запрос, при `2` — максимум три. После успешного ответа или постоянной ошибки, например HTTP 403, клиент сразу возвращает результат.
+
+Повторы возможны для HTTP 408, 429, 5xx и отдельных сетевых ошибок cURL. Таймаут действует на каждую попытку отдельно.
+
 ## Коды ошибок
 
 - `NO_CREDENTIALS` — не заданы ApiKey/FolderId
@@ -111,6 +121,10 @@ if (!empty($Res->ok)) {
 
 - **Никогда не коммить** API ключи и `.env`.
 - Держи SSL-проверку включённой. Если в окружении нет корневых сертификатов — корректно установи CA certificates или укажи `CaBundlePath`.
+
+## Проверка
+
+Из корня репозитория запустите `php tests/Retry.php`. Тест проверяет число запросов и задержек при HTTP 200, 403, 429 и 503 без обращения к Yandex Cloud.
 
 ## Лицензия
 

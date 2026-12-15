@@ -128,26 +128,10 @@ final class YandexTranslate
 
 	private function RequestWithRetry(string $Url, array $Payload, array $Headers): object
 	{
-		$Try = 0;
-		$LastError = null;
-
-		while (true) {
-			$Try++;
-
+		for ($Try = 1; ; $Try++) {
 			$Res = $this->DoRequest($Url, $Payload, $Headers);
-
-			if (!empty($Res->ok)) {
+			if (!empty($Res->ok) || $Try > $this->MaxRetries || !$this->IsRetryable($Res)) {
 				return $Res;
-			}
-
-			$LastError = $Res;
-
-			if ($Try > (1 + $this->MaxRetries)) {
-				return $LastError;
-			}
-
-			if (!$this->IsRetryable($Res)) {
-				return $LastError;
 			}
 
 			$DelayMs = $this->ComputeBackoffMs($Try);
@@ -185,7 +169,9 @@ final class YandexTranslate
 		$CurlErrNo = curl_errno($ch);
 		$CurlErr = curl_error($ch);
 		$HttpCode = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
-		curl_close($ch);
+		if (PHP_VERSION_ID < 80000) {
+			curl_close($ch);
+		}
 
 		if ($Body === false || $CurlErrNo) {
 			return $this->Err('CURL_ERROR', $CurlErr !== '' ? $CurlErr : 'Unknown cURL error', $HttpCode, null, [
